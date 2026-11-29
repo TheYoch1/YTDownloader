@@ -180,47 +180,22 @@ fun MainScreen(viewModel: DownloaderViewModel, config: AppConfig) {
     var urlInput by remember { mutableStateOf("") }
     var showSettings by remember { mutableStateOf(false) }
     
-    var updateAvailable by remember { mutableStateOf<GithubRelease?>(null) }
+    var updateAvailable by remember { mutableStateOf<UpdateInfo?>(null) }
     val context = LocalContext.current
-    
+
     LaunchedEffect(Unit) {
         try {
-            val release = checkGithubUpdate()
-            if (release != null) {
-                val currentVersion = BuildConfig.VERSION_NAME
-                val remoteVersion = release.tag_name.removePrefix("v")
-                if (remoteVersion != currentVersion && release.tag_name != currentVersion) {
-                    updateAvailable = release
-                }
+            val info = AppUpdater.checkForUpdates(context)
+            if (info != null && info.latest_version > BuildConfig.VERSION_CODE) {
+                updateAvailable = info
             }
-        } catch(e: Exception) {
+        } catch (e: Exception) {
             // Ignore failure
         }
     }
-    
-    if (updateAvailable != null) {
-        val release = updateAvailable!!
-        AlertDialog(
-            onDismissRequest = { updateAvailable = null },
-            title = { Text("Update Available") },
-            text = { Text("A new version (${release.tag_name}) is available. Would you like to download it?") },
-            confirmButton = {
-                TextButton(onClick = {
-                    try {
-                        val intent = android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(release.html_url))
-                        context.startActivity(intent)
-                    } catch(e: Exception) {}
-                    updateAvailable = null
-                }) {
-                    Text("Download")
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { updateAvailable = null }) {
-                    Text("Later")
-                }
-            }
-        )
+
+    updateAvailable?.let { info ->
+        UpdateDialog(updateInfo = info, onDismiss = { updateAvailable = null })
     }
 
     var formatDialogUrl by remember { mutableStateOf<String?>(null) }

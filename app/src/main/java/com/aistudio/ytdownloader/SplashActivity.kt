@@ -47,9 +47,9 @@ class SplashActivity : ComponentActivity() {
                 val updateInfo = AppUpdater.checkForUpdates(this@SplashActivity)
                 
                 // Replace with actual current version check (e.g. BuildConfig.VERSION_CODE)
-                val currentVersion = 1 
+                val currentVersion = BuildConfig.VERSION_CODE
                 
-                if (updateInfo != null && updateInfo.latest_version > currentVersion) {
+                if (updateInfo != null && updateInfo.mandatory && updateInfo.latest_version > currentVersion) {
                     uiState = SplashState.UpdateAvailable(updateInfo)
                     if (updateInfo.mandatory) {
                         return@LaunchedEffect // Block all further initialization!
@@ -141,7 +141,7 @@ class SplashActivity : ComponentActivity() {
 }
 
 @Composable
-fun UpdateDialog(updateInfo: UpdateInfo, onDismiss: () -> Unit) {
+fun LegacyUpdateDialog(updateInfo: UpdateInfo, onDismiss: () -> Unit) {
     val context = androidx.compose.ui.platform.LocalContext.current
     AlertDialog(
         onDismissRequest = { 
