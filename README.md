@@ -21,7 +21,7 @@ A Material 3 Android app for downloading videos and playlists from YouTube and o
 ## Install
 
 1. Open the [latest release](https://github.com/TheYoch1/YTDownloader/releases/latest).
-2. Download `app-release.apk` and open it on your Android phone.
+2. Download `YT-Downloader_v13.apk` and open it on your Android phone.
 3. Allow installs from your browser or file manager if Android asks.
 
 Requires Android 8.0 (API 26) or newer. The app checks for new versions on launch and offers to update.
