@@ -2,8 +2,11 @@ name: Build and Release APK
 
 on:
   push:
-    branches: [ "master" ]
+    branches: [ "main" ]
   workflow_dispatch:
+
+env:
+  APP_VERSION: 13
 
 jobs:
   build:
@@ -37,19 +40,19 @@ jobs:
 
       - name: Build Signed APK
         env:
-          GITHUB_RUN_NUMBER: ${{ github.run_number }}
+          APP_VERSION: ${{ env.APP_VERSION }}
         run: gradle assembleRelease
 
       - name: Generate version.json
         run: |
           mkdir public_json
-          APK_URL="https://github.com/${{ github.repository }}/releases/download/v${{ github.run_number }}/app-release.apk"
-          echo "{\"latest_version\": ${{ github.run_number }}, \"url\": \"$APK_URL\"}" > public_json/version.json
+          APK_URL="https://github.com/${{ github.repository }}/releases/download/v${{ env.APP_VERSION }}/app-release.apk"
+          echo "{\"latest_version\": ${{ env.APP_VERSION }}, \"url\": \"$APK_URL\"}" > public_json/version.json
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v${{ github.run_number }}
+          tag_name: v${{ env.APP_VERSION }}
           files: app/build/outputs/apk/release/app-release.apk
 
       - name: Deploy version.json to GitHub Pages
