@@ -301,3 +301,14 @@ __pycache__/
 YoutubePlaylistDownloader/ffmpeg.exe
 /Installer Output/
 /FFmpeg/
+
+# Root scratch files from AI Studio sessions
+/*.py
+/test*.kt
+/test*.mp4
+/test*.mkv
+/dummy*
+/*.tar.bz2
+/classes.jar
+/yt-dlp*
+/ffmpeg
