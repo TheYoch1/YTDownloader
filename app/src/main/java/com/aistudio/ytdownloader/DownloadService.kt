@@ -9,6 +9,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.os.Environment
+import android.media.MediaScannerConnection
 import android.os.IBinder
 import android.widget.RemoteViews
 import androidx.core.app.NotificationCompat
@@ -128,6 +129,7 @@ class DownloadService : Service() {
             DownloadRepository.updateQueue { q -> q.map { if (it.id == id) it.copy(status = "Downloading") else it } }
 
             val app = applicationContext
+            EngineInit.ensureInitialized()
             val saveDirStr = DownloadRepository.appConfig.saveDirectory
             var saveDirDoc: androidx.documentfile.provider.DocumentFile? = null
             val subfolder = if (item.settings.audioOnly) "Music" else "Videos"
@@ -316,6 +318,15 @@ class DownloadService : Service() {
                                 }
                             }
                             finalFileUri = newFileDoc.uri.toString()
+                            // Register the finished file with MediaStore so gallery
+                            // apps and attachment pickers (Photos, WhatsApp, etc.)
+                            // can see it. Only file:// destinations need a scan;
+                            // SAF tree destinations are indexed by the provider.
+                            if ("file".equals(newFileDoc.uri.scheme, ignoreCase = true)) {
+                                newFileDoc.uri.path?.let { realPath ->
+                                    scanIntoMediaStore(app, realPath)
+                                }
+                            }
                         }
                     }
                 }
@@ -356,6 +367,13 @@ class DownloadService : Service() {
                 stopSelf()
             }
         }
+    }
+
+    private fun scanIntoMediaStore(context: Context, path: String) {
+        try {
+            // Null MIME types: MediaScanner detects the type from the file itself.
+            MediaScannerConnection.scanFile(context, arrayOf(path), null, null)
+        } catch (e: Exception) {}
     }
 
     private fun getPendingIntent(): PendingIntent {

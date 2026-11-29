@@ -1,6 +1,9 @@
 package com.aistudio.ytdownloader
 
 import android.app.Application
+import android.media.MediaScannerConnection
+import android.os.Environment
+import java.io.File
 import com.yausername.youtubedl_android.YoutubeDL
 import com.yausername.youtubedl_android.YoutubeDLException
 import com.yausername.ffmpeg.FFmpeg
@@ -14,11 +17,13 @@ import java.util.concurrent.TimeUnit
 class YTDownloaderApp : Application() {
     companion object {
         var initError: String? = null
+        lateinit var instance: YTDownloaderApp
     }
 
     @OptIn(DelicateCoroutinesApi::class)
     override fun onCreate() {
         super.onCreate()
+        instance = this
         
         // 1. Global Crash Handler (Safe Fallback)
         val defaultHandler = Thread.getDefaultUncaughtExceptionHandler()
@@ -53,6 +58,22 @@ class YTDownloaderApp : Application() {
                 updateWorkRequest
             )
             
+            // Index any already-downloaded files with MediaStore so gallery
+            // apps and attachment pickers (Photos, WhatsApp, etc.) can see
+            // downloads made before the scanner fix.
+            GlobalScope.launch(Dispatchers.IO) {
+                try {
+                    val defaultBase = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "YT Downloader")
+                    defaultBase.walkTopDown()
+                        .filter { it.isFile }
+                        .forEach { f ->
+                            try {
+                                MediaScannerConnection.scanFile(this@YTDownloaderApp, arrayOf(f.absolutePath), null, null)
+                            } catch (e: Exception) {}
+                        }
+                } catch (e: Exception) {}
+            }
+
             // Try to update yt-dlp in the background on startup
             GlobalScope.launch(Dispatchers.IO) {
                 try {
@@ -70,6 +91,26 @@ class YTDownloaderApp : Application() {
         } catch (e: Exception) {
             initError = e.message ?: e.toString()
             e.printStackTrace()
+        }
+    }
+}
+
+// YoutubeDL/FFmpeg are normally initialized by SplashActivity, but the process
+// can be recreated straight into MainActivity or DownloadService (process death,
+// in-app update relaunch), which left downloads failing with "instance not
+// initialized". ensureInitialized() makes every entry point safe.
+object EngineInit {
+    private val lock = Any()
+    @Volatile private var done = false
+
+    fun ensureInitialized() {
+        if (done) return
+        synchronized(lock) {
+            if (done) return
+            val ctx = YTDownloaderApp.instance
+            try { YoutubeDL.getInstance().init(ctx) } catch (e: Exception) { /* already initialized */ }
+            try { FFmpeg.getInstance().init(ctx) } catch (e: Exception) { /* already initialized */ }
+            done = true
         }
     }
 }

@@ -12,6 +12,7 @@ class UpdateWorker(
 
     override suspend fun doWork(): Result {
         return try {
+            EngineInit.ensureInitialized()
             YoutubeDL.getInstance().updateYoutubeDL(applicationContext, YoutubeDL.UpdateChannel.NIGHTLY)
             Result.success()
         } catch (e: Exception) {

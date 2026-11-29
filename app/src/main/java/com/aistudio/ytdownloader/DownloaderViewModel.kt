@@ -92,6 +92,7 @@ class DownloaderViewModel(application: Application) : AndroidViewModel(applicati
 
     suspend fun fetchAvailableFormats(url: String): Pair<String, List<FormatOption>> = withContext(Dispatchers.IO) {
         try {
+            EngineInit.ensureInitialized()
             val request = com.yausername.youtubedl_android.YoutubeDLRequest(url)
             request.addOption("--dump-json")
             request.addOption("--no-playlist")
