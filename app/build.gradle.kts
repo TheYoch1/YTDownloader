@@ -23,7 +23,7 @@ android {
         applicationId = "com.aistudio.ytdownloader.abx"
         minSdk = 26
         targetSdk = 35
-        val ghRunNumberStr = System.getenv("GITHUB_RUN_NUMBER")
+        val ghRunNumberStr = System.getenv("APP_VERSION") ?: System.getenv("GITHUB_RUN_NUMBER")
         val ghRunNumber = ghRunNumberStr?.toIntOrNull() ?: 1
         
         versionCode = ghRunNumber
