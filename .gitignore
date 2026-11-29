@@ -312,3 +312,6 @@ YoutubePlaylistDownloader/ffmpeg.exe
 /classes.jar
 /yt-dlp*
 /ffmpeg
+
+# Build output
+app/build/
