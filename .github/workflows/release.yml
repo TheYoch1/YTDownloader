@@ -57,18 +57,20 @@ jobs:
           APP_VERSION: ${{ env.APP_VERSION }}
         run: gradle assembleRelease
 
+      - name: Rename APK
+        run: cp app/build/outputs/apk/release/app-release.apk YT-Downloader_v${{ env.APP_VERSION }}.apk
+
       - name: Generate version.json
         run: |
           mkdir public_json
-          APK_URL="https://github.com/${{ github.repository }}/releases/download/v${{ env.APP_VERSION }}/app-release.apk"
+          APK_URL="https://github.com/${{ github.repository }}/releases/download/v${{ env.APP_VERSION }}/YT-Downloader_v${{ env.APP_VERSION }}.apk"
           echo "{\"latest_version\": ${{ env.APP_VERSION }}, \"url\": \"$APK_URL\"}" > public_json/version.json
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ env.APP_VERSION }}
-          name: YT-Downloader_v${{ env.APP_VERSION }}
-          files: app/build/outputs/apk/release/app-release.apk
+          files: YT-Downloader_v${{ env.APP_VERSION }}.apk
 
       - name: Deploy version.json to GitHub Pages
         uses: peaceiris/actions-gh-pages@v4
