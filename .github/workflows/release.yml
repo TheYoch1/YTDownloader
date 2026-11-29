@@ -67,6 +67,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ env.APP_VERSION }}
+          name: YT-Downloader_v${{ env.APP_VERSION }}
           files: app/build/outputs/apk/release/app-release.apk
 
       - name: Deploy version.json to GitHub Pages
