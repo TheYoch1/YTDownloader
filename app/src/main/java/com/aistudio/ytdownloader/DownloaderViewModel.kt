@@ -9,10 +9,12 @@ import com.google.gson.reflect.TypeToken
 
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
@@ -22,10 +24,22 @@ class DownloaderViewModel(application: Application) : AndroidViewModel(applicati
     val downloadQueue: StateFlow<List<QueuedDownload>> = DownloadRepository.downloadQueue
 
     private val sharedPreferences: SharedPreferences = application.getSharedPreferences("yt_downloader_prefs", Context.MODE_PRIVATE)
+    private val settingsRepository = SettingsRepository(application)
     private val gson = Gson()
 
     init {
         loadQueue()
+        viewModelScope.launch {
+            settingsRepository.appConfigFlow.collect { config ->
+                _appConfig.value = config
+                DownloadRepository.appConfig = config
+            }
+        }
+        viewModelScope.launch {
+            settingsRepository.downloadSettingsFlow.collect { settings ->
+                _currentSettings.value = settings
+            }
+        }
     }
 
     fun saveQueue() {
@@ -63,11 +77,17 @@ class DownloaderViewModel(application: Application) : AndroidViewModel(applicati
 
     fun updateCurrentSettings(settings: DownloadSettings) {
         _currentSettings.value = settings
+        viewModelScope.launch {
+            settingsRepository.updateDownloadSettings(settings)
+        }
     }
 
     fun updateConfig(config: AppConfig) {
         _appConfig.value = config
         DownloadRepository.appConfig = config
+        viewModelScope.launch {
+            settingsRepository.updateAppConfig(config)
+        }
     }
 
     suspend fun fetchAvailableFormats(url: String): Pair<String, List<FormatOption>> = withContext(Dispatchers.IO) {

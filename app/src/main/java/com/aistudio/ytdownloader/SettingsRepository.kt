@@ -23,6 +23,8 @@ class SettingsRepository(private val context: Context) {
         val SAVE_DIRECTORY = stringPreferencesKey("save_directory")
         val MAX_CONCURRENT_DOWNLOADS = intPreferencesKey("max_concurrent_downloads")
         val SUBTITLES = booleanPreferencesKey("subtitles")
+        val WIFI_ONLY = booleanPreferencesKey("wifi_only")
+        val NOTIFY_ON_COMPLETE = booleanPreferencesKey("notify_on_complete")
     }
 
     val appConfigFlow: Flow<AppConfig> = context.dataStore.data
@@ -39,7 +41,9 @@ class SettingsRepository(private val context: Context) {
             val saveDirectory = preferences[PreferencesKeys.SAVE_DIRECTORY] ?: "Default"
             val maxConcurrentDownloads = preferences[PreferencesKeys.MAX_CONCURRENT_DOWNLOADS] ?: 1
             val colorOffset = preferences[PreferencesKeys.COLOR_OFFSET] ?: -1f
-            AppConfig(theme = theme, accent = accent, saveDirectory = saveDirectory, maxConcurrentDownloads = maxConcurrentDownloads, colorOffset = colorOffset)
+            val wifiOnly = preferences[PreferencesKeys.WIFI_ONLY] ?: false
+            val notifyOnComplete = preferences[PreferencesKeys.NOTIFY_ON_COMPLETE] ?: true
+            AppConfig(theme = theme, accent = accent, saveDirectory = saveDirectory, maxConcurrentDownloads = maxConcurrentDownloads, colorOffset = colorOffset, wifiOnly = wifiOnly, notifyOnComplete = notifyOnComplete)
         }
 
     val downloadSettingsFlow: Flow<DownloadSettings> = context.dataStore.data
@@ -74,6 +78,8 @@ class SettingsRepository(private val context: Context) {
             preferences[PreferencesKeys.SAVE_DIRECTORY] = config.saveDirectory
             preferences[PreferencesKeys.MAX_CONCURRENT_DOWNLOADS] = config.maxConcurrentDownloads
             preferences[PreferencesKeys.COLOR_OFFSET] = config.colorOffset
+            preferences[PreferencesKeys.WIFI_ONLY] = config.wifiOnly
+            preferences[PreferencesKeys.NOTIFY_ON_COMPLETE] = config.notifyOnComplete
         }
     }
 
